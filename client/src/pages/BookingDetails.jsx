@@ -17,7 +17,8 @@ export default function BookingDetails() {
 
   if (loading && !data) return <LoadingSpinner />;
   if (error) return <div className="container section"><ErrorMessage message={error} onRetry={reload} /></div>;
-  const b = data.booking;
+  const b = data?.booking;
+  if (!b) return null;
 
   const act = async (path, body = {}) => {
     setBusy(true); setMsg({ type: '', text: '' });
@@ -64,7 +65,7 @@ export default function BookingDetails() {
       )}
       {b.status === 'confirmed' && !b.canCancel && <p className="muted small">Cancellation closed {b.policy.cancelBeforeHours} hours before the start time. Refunds are not automatic.</p>}
 
-      {data.payments.length > 0 && (
+      {data?.payments?.length > 0 && (
         <>
           <h3>Payment attempts</h3>
           <table className="table">

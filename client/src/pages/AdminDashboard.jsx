@@ -36,7 +36,7 @@ export default function AdminDashboard() {
           <Stat label="Paid payments" value={s.paidCount} /><Stat label="Revenue (test mode)" value={formatINR(s.revenuePaise)} /><Stat label="Refunds due" value={s.needsRefund} />
         </div>
       )}
-      {s && <p className="muted small">Bookings by status: {Object.entries(s.bookingsByStatus).map(([k, v]) => `${k.replace('_', ' ')}: ${v}`).join(' · ') || 'none yet'}</p>}
+      {s && <p className="muted small">Bookings by status: {Object.entries(s.bookingsByStatus || {}).map(([k, v]) => `${k.replace('_', ' ')}: ${v}`).join(' · ') || 'none yet'}</p>}
 
       <h2>Users</h2>
       <ErrorMessage message={users.error || err} />

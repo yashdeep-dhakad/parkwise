@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import useFetch from '../hooks/useFetch.js';
 import StatusBadge from '../components/StatusBadge.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
@@ -18,7 +18,9 @@ const TABS = [
 
 export default function MyBookings() {
   const { data, loading, error, reload } = useFetch('/bookings/mine');
-  const [tab, setTab] = useState('all');
+  const [sp] = useSearchParams();
+  const initial = TABS.some((t) => t[0] === sp.get('tab')) ? sp.get('tab') : 'all';
+  const [tab, setTab] = useState(initial);
   const items = data?.items || [];
   const current = TABS.find((t) => t[0] === tab)[2];
   const shown = items.filter(current);

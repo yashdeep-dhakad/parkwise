@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Eye, Mail, Printer, RefreshCw, X } from 'lucide-react';
+import { CheckCircle2, Eye, Mail, MessageSquare, Printer, RefreshCw, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import api, { errMsg } from '../services/api.js';
 import useFetch from '../hooks/useFetch.js';
@@ -18,6 +18,7 @@ export default function BookingSuccess() {
   const tries = useRef(0);
   const booking = data?.booking;
   const [receipt, setReceipt] = useState(null);
+  const [sms, setSms] = useState(null);
   const [mailMsg, setMailMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -38,13 +39,21 @@ export default function BookingSuccess() {
     catch (e) { setMailMsg(errMsg(e)); }
   };
 
+  const viewSms = async () => {
+    setMailMsg('');
+    try { const { data: r } = await api.get(`/bookings/${bookingId}/receipt`); setSms(r.sms); }
+    catch (e) { setMailMsg(errMsg(e)); }
+  };
+
   const resend = async () => {
     setBusy(true); setMailMsg('');
     try {
       const { data: r } = await api.post(`/bookings/${bookingId}/resend-receipt`);
-      setMailMsg(r.simulated
-        ? `Demo mode: the receipt for ${r.to} was saved on the server. Add SMTP settings to server/.env to deliver real email.`
-        : `Confirmation email re-sent to ${r.to}.`);
+      const bits = [r.email.simulated ? `email saved for ${r.email.to} (demo mode)` : `email sent to ${r.email.to}`];
+      if (r.sms?.skipped) bits.push('no mobile number on file');
+      else bits.push(r.sms?.simulated ? `SMS saved for ${r.sms.to} (demo mode)` : `SMS sent to ${r.sms?.to}`);
+      setMailMsg(`Confirmation re-sent — ${bits.join(', ')}.`);
+      reload();
     } catch (e) { setMailMsg(errMsg(e)); }
     finally { setBusy(false); }
   };
@@ -84,16 +93,36 @@ export default function BookingSuccess() {
 
         <div className="panel">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: '.5rem' }}><Mail size={18} aria-hidden="true" /> Confirmation email</h3>
-          <p className="muted">A confirmation email is sent to your registered address <strong>{data.receiptEmail}</strong>.</p>
+          <p className="muted">A confirmation email is sent to <strong>{data.receiptEmail}</strong>.</p>
           {!data.mailConfigured && (
             <div className="alert alert-info" role="note">
               Demo mode: no mail server is configured, so the receipt is stored on the server instead of being delivered. Add <code>SMTP_*</code> settings in <code>server/.env</code> to send real email.
             </div>
           )}
           {data.confirmationEmailSentAt && <p className="muted small">Recorded {new Date(data.confirmationEmailSentAt).toLocaleString()}.</p>}
+        </div>
+
+        <div className="panel">
+          <h3 style={{ display: 'flex', alignItems: 'center', gap: '.5rem' }}><MessageSquare size={18} aria-hidden="true" /> Confirmation SMS</h3>
+          {data.receiptPhone
+            ? <p className="muted">A confirmation text is sent to <strong>{data.receiptPhone}</strong>.</p>
+            : <p className="muted">No mobile number is on file for this booking.</p>}
+          {!data.smsConfigured && data.receiptPhone && (
+            <div className="alert alert-info" role="note">
+              Demo mode: no SMS gateway is configured, so the text is stored on the server instead of being delivered. Add <code>TWILIO_*</code> settings in <code>server/.env</code> to send real texts.
+            </div>
+          )}
+          {data.confirmationSmsSentAt && <p className="muted small">Recorded {new Date(data.confirmationSmsSentAt).toLocaleString()}.</p>}
+          {sms && (
+            <div className="sms-preview">
+              <p className="muted small">To: {sms.to || '—'}</p>
+              <p>{sms.text}</p>
+            </div>
+          )}
           <div className="btn-row no-print">
             <button className="btn btn-ghost" onClick={viewEmail}><Eye size={16} aria-hidden="true" /> View email</button>
-            <button className="btn btn-ghost" onClick={resend} disabled={busy}><RefreshCw size={16} aria-hidden="true" /> {busy ? 'Sending…' : 'Resend'}</button>
+            <button className="btn btn-ghost" onClick={viewSms} disabled={!data.receiptPhone}><Eye size={16} aria-hidden="true" /> View SMS</button>
+            <button className="btn btn-ghost" onClick={resend} disabled={busy}><RefreshCw size={16} aria-hidden="true" /> {busy ? 'Sending…' : 'Resend confirmation'}</button>
           </div>
           {mailMsg && <div className="alert alert-info" role="status">{mailMsg}</div>}
         </div>
@@ -122,6 +151,12 @@ export default function BookingSuccess() {
             </div>
             <p className="muted small">To: {receipt.to} · Subject: {receipt.subject}</p>
             <iframe title="Confirmation email preview" className="receipt-frame" srcDoc={receipt.html} />
+            {receipt.sms?.to && (
+              <div className="sms-preview">
+                <p className="muted small">SMS to {receipt.sms.to}</p>
+                <p>{receipt.sms.text}</p>
+              </div>
+            )}
           </div>
         </div>
       )}

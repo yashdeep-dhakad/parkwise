@@ -33,7 +33,7 @@ export default function ParkingSlotGrid({ areas, selectedId, onSelect }) {
                 {area.slots.map((s) => {
                   const selected = s._id === selectedId;
                   const status = selected ? 'selected' : s.status;
-                  const Icon = selected ? CheckCircle2 : ICON[s.status];
+                  const Icon = selected ? CheckCircle2 : (ICON[s.status] || Car);
                   return (
                     <button
                       key={s._id}

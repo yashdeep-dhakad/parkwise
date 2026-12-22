@@ -27,6 +27,8 @@ const when = (d) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkat
 // Builds the subject + HTML/text body for a confirmed booking.
 function renderBookingEmail(booking, user) {
   const b = booking.toObject ? booking.toObject() : booking;
+  const to = b.contactEmail || user?.email || '';
+  const name = b.contactName || user?.name || 'there';
   const location = b.location?.name || 'Parking location';
   const slot = b.slot?.code || '';
   const area = b.area?.name || '';
@@ -58,7 +60,7 @@ function renderBookingEmail(booking, user) {
       <div style="opacity:.9;margin-top:4px;">Your parking is booked</div>
     </div>
     <div style="padding:24px 28px;">
-      <p style="color:#0b2b21;font-size:16px;margin:0 0 4px;">Hi ${user?.name || 'there'},</p>
+      <p style="color:#0b2b21;font-size:16px;margin:0 0 4px;">Hi ${name},</p>
       <p style="color:#5b6b63;margin:0 0 16px;">Your payment was successful. Show the QR code in your ParkWise booking at the entrance.</p>
       <div style="background:#f2f8f5;border:1px solid #dce9e2;border-radius:12px;padding:14px 16px;text-align:center;margin-bottom:18px;">
         <div style="color:#5b6b63;font-size:12px;text-transform:uppercase;letter-spacing:.12em;">Booking ID</div>
@@ -69,7 +71,7 @@ function renderBookingEmail(booking, user) {
       </table>
       <p style="color:#5b6b63;font-size:13px;margin-top:18px;">Slot ${slot}${area ? ` · ${area}` : ''}. Check-in opens 15 minutes before your start time. This is a demonstration booking.</p>
     </div>
-    <div style="padding:16px 28px;background:#f2f8f5;color:#8aa398;font-size:12px;">ParkWise · This email was sent to ${user?.email || ''}.</div>
+    <div style="padding:16px 28px;background:#f2f8f5;color:#8aa398;font-size:12px;">ParkWise · This email was sent to ${to}.</div>
   </div></body></html>`;
 
   const text = [
@@ -79,7 +81,7 @@ function renderBookingEmail(booking, user) {
     `Total paid: ${money(b.amountPaise)}`,
   ].join('\n');
 
-  return { to: user?.email, subject, html, text };
+  return { to, subject, html, text };
 }
 
 // Low-level send. Returns { sent, simulated }.

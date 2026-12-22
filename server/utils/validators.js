@@ -15,11 +15,23 @@ exports.register = z.object({
   phone,
 });
 exports.login = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1).max(72) });
-exports.profile = z.object({ name: z.string().trim().min(2).max(80), phone });
+exports.profile = z.object({
+  name: z.string().trim().min(2).max(80),
+  phone,
+  // A picture URL or a small data-URL uploaded from the profile page (~200 KB cap).
+  avatar: z.string().trim().max(200000).optional().or(z.literal('')),
+});
 exports.password = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(8).max(72) });
 
 exports.quote = z.object({ slotId: objectId, vehicleType, startTime: isoDate, endTime: isoDate });
-exports.createBooking = exports.quote;
+// Contact details captured at booking time (optional: the account's details are used as a fallback).
+exports.createBooking = exports.quote.extend({
+  contactName: z.string().trim().min(2).max(80).optional(),
+  contactEmail: z.string().trim().toLowerCase().email().max(120).optional().or(z.literal('')),
+  contactPhone: phone,
+  vehicleNumber: z.string().trim().max(20).optional().or(z.literal('')),
+  notes: z.string().trim().max(300).optional().or(z.literal('')),
+});
 exports.orderCreate = z.object({ bookingId: objectId });
 exports.paymentVerify = z.object({
   razorpay_order_id: z.string().min(5).max(64),

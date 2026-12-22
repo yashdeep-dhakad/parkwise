@@ -1,4 +1,5 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const missing = ['MONGO_URI', 'JWT_SECRET'].filter((k) => !process.env[k]);
 if (missing.length) {
@@ -28,6 +29,15 @@ module.exports = {
     pass: process.env.SMTP_PASS || '',
   },
   mailFrom: process.env.MAIL_FROM || 'ParkWise <no-reply@parkwise.local>',
+  // Transactional SMS (booking confirmations) via Twilio. Optional: when unset, texts are logged instead of sent.
+  smsEnabled: String(process.env.SMS_ENABLED || 'true').toLowerCase() !== 'false',
+  twilio: {
+    accountSid: process.env.TWILIO_ACCOUNT_SID || '',
+    authToken: process.env.TWILIO_AUTH_TOKEN || '',
+    from: process.env.TWILIO_FROM || '',
+    // Default country code used when a number is entered without one (India).
+    defaultCountryCode: process.env.SMS_DEFAULT_COUNTRY_CODE || '91',
+  },
   holdMinutes: Number(process.env.HOLD_MINUTES) || 10,
   cancelBeforeHours: Number(process.env.CANCEL_BEFORE_HOURS) || 2,
   checkInEarlyMinutes: 15,

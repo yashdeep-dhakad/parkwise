@@ -5,6 +5,7 @@ const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { createPendingBooking } = require('../services/bookingService');
 const { renderBookingEmail, sendBookingConfirmation, smtpConfigured } = require('../services/mailer');
+const { renderBookingSms, sendBookingSms, smsConfigured } = require('../services/sms');
 const { str } = require('../utils/query');
 
 const POPULATE = [
@@ -33,7 +34,18 @@ function decorate(b) {
 }
 
 exports.create = asyncHandler(async (req, res) => {
-  const booking = await createPendingBooking({ userId: req.user._id, ...req.body });
+  const { contactName, contactEmail, contactPhone, vehicleNumber, notes, ...rest } = req.body;
+  const booking = await createPendingBooking({
+    userId: req.user._id,
+    ...rest,
+    contact: {
+      name: contactName || req.user.name,
+      email: contactEmail || req.user.email,
+      phone: contactPhone || req.user.phone || '',
+      vehicleNumber: vehicleNumber || '',
+      notes: notes || '',
+    },
+  });
   res.status(201).json({ booking: decorate(await booking.populate(POPULATE)) });
 });
 
@@ -46,24 +58,53 @@ exports.getOne = asyncHandler(async (req, res) => {
   const booking = await Booking.findOne({ _id: req.params.id, user: req.user._id }).populate(POPULATE);
   if (!booking) throw new ApiError(404, 'Booking not found.'); // same answer for "not yours" – no information leak
   const payments = await Payment.find({ booking: booking._id }).sort({ createdAt: -1 }).select('-__v');
-  res.json({ booking: decorate(booking), payments, receiptEmail: req.user.email, confirmationEmailSentAt: booking.confirmationEmailSentAt || null, mailConfigured: smtpConfigured() });
+  res.json({
+    booking: decorate(booking),
+    payments,
+    receiptEmail: booking.contactEmail || req.user.email,
+    receiptPhone: booking.contactPhone || req.user.phone || '',
+    mailConfigured: smtpConfigured(),
+    smsConfigured: smsConfigured(),
+    confirmationEmailSentAt: booking.confirmationEmailSentAt || null,
+    confirmationSmsSentAt: booking.confirmationSmsSentAt || null,
+  });
 });
 
-// The confirmation email rendered for the success screen (owner only).
+// The confirmation email (+ SMS text) rendered for the success screen (owner only).
 exports.receipt = asyncHandler(async (req, res) => {
   const booking = await Booking.findOne({ _id: req.params.id, user: req.user._id }).populate(POPULATE);
   if (!booking) throw new ApiError(404, 'Booking not found.');
   const email = renderBookingEmail(booking, req.user);
-  res.json({ to: req.user.email, subject: email.subject, html: email.html, text: email.text, sentAt: booking.confirmationEmailSentAt || null, simulated: !smtpConfigured() });
+  const smsTo = booking.contactPhone || req.user.phone || '';
+  res.json({
+    to: email.to,
+    subject: email.subject,
+    html: email.html,
+    text: email.text,
+    sentAt: booking.confirmationEmailSentAt || null,
+    simulated: !smtpConfigured(),
+    sms: { to: smsTo, text: renderBookingSms(booking), simulated: !smsConfigured() },
+    smsSentAt: booking.confirmationSmsSentAt || null,
+  });
 });
 
-// Re-send the confirmation to the account email on demand.
+// Re-send the confirmation email + SMS on demand.
 exports.resendReceipt = asyncHandler(async (req, res) => {
   const booking = await Booking.findOne({ _id: req.params.id, user: req.user._id }).populate(POPULATE);
   if (!booking) throw new ApiError(404, 'Booking not found.');
-  if (!['confirmed', 'checked_in', 'completed'].includes(booking.status)) throw new ApiError(400, 'A confirmation email is only available for paid bookings.');
-  const result = await sendBookingConfirmation(booking, req.user);
-  res.json({ ok: true, ...result });
+  if (!['confirmed', 'checked_in', 'completed'].includes(booking.status)) throw new ApiError(400, 'A confirmation is only available for paid bookings.');
+  const email = await sendBookingConfirmation(booking, req.user);
+  const sms = await sendBookingSms(booking, req.user);
+  res.json({ ok: true, email, sms, to: email.to, subject: email.subject, simulated: email.simulated, smsSimulated: sms.simulated });
+});
+
+// Re-send just the confirmation SMS on demand.
+exports.resendSms = asyncHandler(async (req, res) => {
+  const booking = await Booking.findOne({ _id: req.params.id, user: req.user._id }).populate(POPULATE);
+  if (!booking) throw new ApiError(404, 'Booking not found.');
+  if (!['confirmed', 'checked_in', 'completed'].includes(booking.status)) throw new ApiError(400, 'A confirmation is only available for paid bookings.');
+  const sms = await sendBookingSms(booking, req.user);
+  res.json({ ok: true, ...sms });
 });
 
 exports.cancel = asyncHandler(async (req, res) => {

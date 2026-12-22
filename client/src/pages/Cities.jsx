@@ -20,6 +20,7 @@ export default function Cities() {
   const { data, loading, error, reload } = useFetch('/cities', { search: search || undefined, state: state || undefined });
 
   useEffect(() => { setPage(1); }, [search, state]);
+  useEffect(() => { setText(search); }, [search]);
 
   const update = (patch) => {
     const next = new URLSearchParams(sp);

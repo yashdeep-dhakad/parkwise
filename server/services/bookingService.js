@@ -142,9 +142,17 @@ function publicQuote(q) {
 }
 
 // ---------- create pending booking (temporary hold) ----------
-async function createPendingBooking({ userId, slotId, vehicleType, startTime, endTime }) {
+async function createPendingBooking({ userId, slotId, vehicleType, startTime, endTime, contact }) {
   const now = new Date();
   const openHolds = await Booking.countDocuments({ user: userId, status: 'pending_payment', holdExpiresAt: { $gt: now } });
+
+  const contactFields = {
+    contactName: contact?.name || '',
+    contactEmail: contact?.email || '',
+    contactPhone: contact?.phone || '',
+    vehicleNumber: contact?.vehicleNumber || '',
+    contactNotes: contact?.notes || '',
+  };
 
   const q = await buildQuote({ slotId, vehicleType, startTime, endTime });
   if (q.unavailableReason && !q.available && !q.unavailableReason.includes('already reserved')) throw new ApiError(409, q.unavailableReason);
@@ -154,7 +162,11 @@ async function createPendingBooking({ userId, slotId, vehicleType, startTime, en
     const mine = await Booking.findOne({
       user: userId, slot: slotId, startTime: q.start, endTime: q.end, status: 'pending_payment', holdExpiresAt: { $gt: new Date() },
     });
-    if (mine) return mine;
+    if (mine) {
+      Object.assign(mine, contactFields);
+      await mine.save();
+      return mine;
+    }
 
     if (openHolds >= MAX_OPEN_HOLDS) throw new ApiError(429, 'You already have several unpaid bookings. Pay for or cancel one first.');
 
@@ -181,6 +193,7 @@ async function createPendingBooking({ userId, slotId, vehicleType, startTime, en
       status: 'pending_payment',
       paymentStatus: 'created',
       holdExpiresAt: new Date(Date.now() + env.holdMinutes * 60000),
+      ...contactFields,
     };
     for (let attempt = 0; attempt < 5; attempt++) {
       try {

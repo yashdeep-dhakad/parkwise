@@ -34,7 +34,7 @@ export default function ManageBookings() {
           <table className="table">
             <thead><tr><th>Reference</th><th>User</th><th>Parking / slot</th><th>When</th><th>Amount</th><th>Status</th><th>Payment</th></tr></thead>
             <tbody>
-              {data.items.map((b) => (
+              {data?.items?.map((b) => (
                 <tr key={b._id}>
                   <td>{b.reference}</td><td>{b.user?.name}<br /><span className="muted small">{b.user?.email}</span></td>
                   <td>{b.location?.name}<br /><span className="muted small">Slot {b.slot?.code}</span></td>
@@ -42,7 +42,7 @@ export default function ManageBookings() {
                   <td>{formatINR(b.amountPaise)}</td><td><StatusBadge status={b.status} /></td><td><StatusBadge kind="payment" status={b.paymentStatus} /></td>
                 </tr>
               ))}
-              {data.items.length === 0 && <tr><td colSpan="7" className="muted">No bookings.</td></tr>}
+              {(!data || data.items?.length === 0) && <tr><td colSpan="7" className="muted">No bookings.</td></tr>}
             </tbody>
           </table>
         </div>

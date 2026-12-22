@@ -4,9 +4,21 @@ export const formatINR = (paise = 0) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: paise % 100 ? 2 : 0 }).format(paise / 100);
 export const formatRupees = (r = 0) => formatINR(Math.round(r * 100));
 
-export const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-export const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-IN', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true });
-export const fmtDateTime = (iso) => `${fmtDate(iso)}, ${fmtTime(iso)}`;
+export const fmtDate = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-IN', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+};
+export const fmtTime = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleTimeString('en-IN', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true });
+};
+export const fmtDateTime = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : `${fmtDate(iso)}, ${fmtTime(iso)}`;
+};
 
 // Build an ISO instant from a date ("2030-01-10") and time ("14:30") entered as IST wall-clock time.
 export const toISO = (date, time) => new Date(`${date}T${time}:00+05:30`).toISOString();

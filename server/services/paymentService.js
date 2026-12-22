@@ -9,6 +9,7 @@ require('../models/ParkingArea');
 require('../models/ParkingSlot');
 const { confirmBookingForPayment } = require('./bookingService');
 const { sendBookingConfirmation } = require('./mailer');
+const { sendBookingSms } = require('./sms');
 
 const EMAIL_POPULATE = [
   { path: 'city', select: 'name state' },
@@ -38,6 +39,31 @@ async function emailConfirmationOnce(booking) {
   }
 }
 
+// Texts the confirmation exactly once. Skipped when there is no mobile number.
+async function smsConfirmationOnce(booking) {
+  if (!booking || !['confirmed', 'checked_in'].includes(booking.status)) return;
+  const user = await User.findById(booking.user);
+  if (!booking.contactPhone && !user?.phone) return;
+  const claimed = await Booking.findOneAndUpdate(
+    { _id: booking._id, confirmationSmsSentAt: null },
+    { $set: { confirmationSmsSentAt: new Date() } },
+    { new: true }
+  ).populate(EMAIL_POPULATE);
+  if (!claimed) return;
+  try {
+    await sendBookingSms(claimed, user);
+  } catch (e) {
+    console.warn('[sms] confirmation SMS failed:', e.message);
+    await Booking.updateOne({ _id: claimed._id }, { $set: { confirmationSmsSentAt: null } });
+  }
+}
+
+// Sends both channels once. Never throws.
+async function notifyBookingConfirmed(booking) {
+  await emailConfirmationOnce(booking);
+  await smsConfirmationOnce(booking);
+}
+
 // Marks a payment as paid and confirms the booking. SAFE TO CALL MANY TIMES (checkout callback + webhook + retries).
 // Only call this AFTER the signature has been verified.
 async function markPaid(payment, razorpayPaymentId, source) {
@@ -56,8 +82,8 @@ async function markPaid(payment, razorpayPaymentId, source) {
     await current.save();
   }
 
-  // Send the confirmation email to the registered address (never blocks the payment response).
-  await emailConfirmationOnce(booking);
+  // Send the confirmation email + SMS to the booking's contact details (never blocks the payment response).
+  await notifyBookingConfirmed(booking);
 
   return { payment: current, booking, duplicate, needsRefund };
 }

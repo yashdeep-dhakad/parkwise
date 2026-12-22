@@ -38,6 +38,7 @@ router.post('/bookings/check-in', protect, validate(v.checkin), booking.checkIn)
 router.post('/bookings/check-out', protect, validate(v.checkin), booking.checkOut);
 router.get('/bookings/:id/receipt', protect, booking.receipt);
 router.post('/bookings/:id/resend-receipt', protect, booking.resendReceipt);
+router.post('/bookings/:id/resend-sms', protect, booking.resendSms);
 router.get('/bookings/:id', protect, booking.getOne);
 router.post('/bookings/:id/cancel', protect, validate(v.cancel), booking.cancel);
 

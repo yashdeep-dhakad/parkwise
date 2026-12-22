@@ -37,6 +37,7 @@ exports.me = (req, res) => res.json({ user: req.user });
 exports.updateProfile = asyncHandler(async (req, res) => {
   req.user.name = req.body.name;
   req.user.phone = req.body.phone || '';
+  if (typeof req.body.avatar === 'string') req.user.avatar = req.body.avatar;
   await req.user.save();
   res.json({ user: req.user });
 });

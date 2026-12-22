@@ -42,7 +42,7 @@ export default function ManagePayments() {
           <table className="table">
             <thead><tr><th>Date</th><th>Booking</th><th>User</th><th>Order / payment ID</th><th>Amount</th><th>Status</th><th>Verified</th><th /></tr></thead>
             <tbody>
-              {data.items.map((p) => (
+              {data?.items?.map((p) => (
                 <tr key={p._id}>
                   <td className="small">{fmtDateTime(p.createdAt)}</td>
                   <td>{p.booking?.reference}<br /><span className="muted small">{p.booking?.status}</span></td>
@@ -54,7 +54,7 @@ export default function ManagePayments() {
                   <td>{p.status === 'paid' && <button className="btn btn-ghost btn-sm" onClick={() => markRefunded(p)}>Mark refunded</button>}</td>
                 </tr>
               ))}
-              {data.items.length === 0 && <tr><td colSpan="8" className="muted">No payments.</td></tr>}
+              {(!data || data.items?.length === 0) && <tr><td colSpan="8" className="muted">No payments.</td></tr>}
             </tbody>
           </table>
         </div>

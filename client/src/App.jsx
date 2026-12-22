@@ -21,6 +21,7 @@ import MyBookings from './pages/MyBookings.jsx';
 import BookingDetails from './pages/BookingDetails.jsx';
 import CheckIn from './pages/CheckIn.jsx';
 import Favorites from './pages/Favorites.jsx';
+import Profile from './pages/Profile.jsx';
 import InfoPage from './pages/InfoPage.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
 import ManageCities from './pages/ManageCities.jsx';
@@ -68,6 +69,7 @@ export default function App() {
           <Route path="/bookings/:id" element={<P><BookingDetails /></P>} />
           <Route path="/check-in" element={<P><CheckIn /></P>} />
           <Route path="/favorites" element={<P><Favorites /></P>} />
+          <Route path="/profile" element={<P><Profile /></P>} />
 
           {/* Admin only */}
           <Route path="/admin" element={<A><AdminDashboard /></A>} />

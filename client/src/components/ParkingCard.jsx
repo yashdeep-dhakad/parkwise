@@ -28,7 +28,7 @@ export default function ParkingCard({ parking: p }) {
         <VerifiedBadge verified={p.verified} dataSource={p.dataSource} />
         <div className="btn-row">
           <Link className="btn btn-primary" to={`/parking/${p._id}`}>View slots</Link>
-          <a className="btn btn-ghost" href={directionsUrl(p.location.lat, p.location.lng)} target="_blank" rel="noreferrer"><Navigation size={16} aria-hidden="true" /> Directions</a>
+          <a className="btn btn-ghost" href={p.location ? directionsUrl(p.location.lat, p.location.lng) : '#'} target="_blank" rel="noreferrer"><Navigation size={16} aria-hidden="true" /> Directions</a>
         </div>
       </div>
     </article>

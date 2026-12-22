@@ -91,6 +91,9 @@ main { flex: 1; }
   .nav-links { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch; background: var(--surface); padding: 1rem; border-bottom: 1px solid var(--line); gap: .75rem; box-shadow: var(--shadow-md); }
   .nav-links.open { display: flex; }
   .nav-spacer { display: none; }
+  .profile { width: 100%; }
+  .profile-btn { width: 100%; justify-content: flex-start; }
+  .profile-menu { position: static; width: 100%; margin-top: .4rem; box-shadow: none; }
 }
 
 /* ---------- buttons / forms ---------- */
@@ -352,6 +355,42 @@ label.check { flex-direction: row; align-items: center; }
 .receipt-modal { width: min(720px, 100%); }
 .receipt-frame { width: 100%; height: min(62vh, 560px); border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
 .receipt-modal code { background: var(--surface-2); padding: .05rem .35rem; border-radius: 6px; font-size: .85em; }
+
+/* ---------- avatar + account menu ---------- */
+.avatar { border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; color: #fff; font-weight: 700; flex: 0 0 auto; line-height: 1; }
+.avatar-initials { font-family: var(--font-display); letter-spacing: .02em; }
+.profile { position: relative; }
+.profile-btn { display: inline-flex; align-items: center; gap: .5rem; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 999px; padding: .26rem .7rem .26rem .3rem; cursor: pointer; color: var(--ink); font: 600 .92rem var(--font-body); transition: border-color .15s, box-shadow .15s; }
+.profile-btn:hover { border-color: var(--green-600); }
+.profile-name { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-caret { color: var(--muted); transition: transform .15s; }
+.profile-caret.up { transform: rotate(180deg); }
+.profile-menu { position: absolute; right: 0; top: calc(100% + .6rem); width: 268px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-lg); padding: .5rem; z-index: 70; }
+.profile-head { display: flex; align-items: center; gap: .7rem; padding: .55rem .6rem .7rem; border-bottom: 1px solid var(--line-soft); margin-bottom: .4rem; }
+.profile-head-text { display: flex; flex-direction: column; min-width: 0; }
+.profile-head-text strong { font-family: var(--font-display); color: var(--green-950); }
+.profile-head-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-links { display: flex; flex-direction: column; }
+.profile-item { display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; border: 0; background: transparent; border-radius: 10px; cursor: pointer; color: var(--ink); font: 500 .95rem var(--font-body); text-align: left; width: 100%; transition: background .12s; }
+.profile-item:hover { background: var(--green-50); }
+.profile-item svg { color: var(--green-700); flex: 0 0 auto; }
+.profile-logout { margin-top: .3rem; border-top: 1px solid var(--line-soft); border-radius: 0 0 10px 10px; color: var(--red); }
+.profile-logout svg { color: var(--red); }
+.profile-logout:hover { background: var(--red-100); }
+
+/* profile page */
+.profile-edit { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.profile-photo-actions { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.profile-photo-actions p { margin: 0; }
+
+/* booking contact details + SMS preview */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+.contact-panel h3 { display: flex; align-items: center; gap: .5rem; }
+.contact-panel label { display: inline-flex; align-items: center; gap: .35rem; }
+.sms-preview { background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 12px; padding: .7rem .85rem; margin-top: .6rem; }
+.sms-preview p { margin: 0; }
+.sms-preview p + p { margin-top: .3rem; }
+@media (max-width: 620px) { .form-grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 620px) {
   .section { padding: 1.75rem 0; }

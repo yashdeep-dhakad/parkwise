@@ -15,15 +15,15 @@ export function FavoritesProvider({ children }) {
   }, [user]);
 
   const toggle = useCallback(async (type, id) => {
-    const has = ids[type].has(id);
+    const has = ids[type]?.has(id) || false;
     if (has) await api.delete(`/favorites/${type}/${id}`); else await api.post('/favorites', { type, id });
     setIds((prev) => {
-      const next = new Set(prev[type]);
+      const next = new Set(prev[type] || []);
       if (has) next.delete(id); else next.add(id);
       return { ...prev, [type]: next };
     });
   }, [ids]);
 
-  const value = useMemo(() => ({ has: (type, id) => ids[type].has(id), toggle }), [ids, toggle]);
+  const value = useMemo(() => ({ has: (type, id) => ids[type]?.has(id) || false, toggle }), [ids, toggle]);
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 }

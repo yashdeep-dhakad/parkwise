@@ -10,7 +10,7 @@ export default function BookingSummary({ data }) {
     ['Attraction', data.attraction?.name],
     ['Parking', data.location?.name],
     ['Address', data.location?.address],
-    ['Area / Slot', `${data.area?.name} / ${data.slot?.code}`],
+    ['Area / Slot', [data.area?.name, data.slot?.code].filter(Boolean).join(' / ') || '—'],
     ['Vehicle', VEHICLES[data.vehicleType] || data.vehicleType],
     ['Date', fmtDate(data.startTime)],
     ['Time', `${fmtTime(data.startTime)} – ${fmtTime(data.endTime)} (IST)`],

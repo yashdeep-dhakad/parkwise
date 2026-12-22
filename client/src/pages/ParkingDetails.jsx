@@ -112,8 +112,8 @@ export default function ParkingDetails() {
           <p className="muted small">Plus {formatRupees(parking.convenienceFee)} convenience fee and {parking.taxPercent}% GST per booking.</p>
         </div>
         <div>
-          <MapView height={240} markers={[{ lat: parking.location.lat, lng: parking.location.lng, label: parking.name, type: 'parking', sub: parking.address }, ...(parking.attraction?.location ? [{ ...parking.attraction.location, label: parking.attraction.name, type: 'attraction' }] : [])]} />
-          <a className="btn btn-ghost mt" href={directionsUrl(parking.location.lat, parking.location.lng)} target="_blank" rel="noreferrer"><Navigation size={16} aria-hidden="true" /> Get directions</a>
+          <MapView height={240} markers={[...(parking.location ? [{ lat: parking.location.lat, lng: parking.location.lng, label: parking.name, type: 'parking', sub: parking.address }] : []), ...(parking.attraction?.location ? [{ ...parking.attraction.location, label: parking.attraction.name, type: 'attraction' }] : [])]} />
+          {parking.location && <a className="btn btn-ghost mt" href={directionsUrl(parking.location.lat, parking.location.lng)} target="_blank" rel="noreferrer"><Navigation size={16} aria-hidden="true" /> Get directions</a>}
           {parking.distanceKm != null && <span className="muted small"> {parking.distanceKm} km from {parking.attraction?.name}</span>}
         </div>
       </div>

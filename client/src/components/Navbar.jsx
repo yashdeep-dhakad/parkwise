@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, X } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import UserMenu from './UserMenu.jsx';
 
 export function Logo() {
   return (
@@ -13,11 +14,9 @@ export function Logo() {
 }
 
 export default function Navbar() {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
-  const nav = useNavigate();
   const close = () => setOpen(false);
-  const doLogout = () => { logout(); close(); nav('/'); };
 
   return (
     <header className="navbar">
@@ -28,16 +27,10 @@ export default function Navbar() {
           <NavLink to="/cities" onClick={close}>Cities</NavLink>
           <NavLink to="/attractions" onClick={close}>Attractions</NavLink>
           <NavLink to="/parking" onClick={close}>Find parking</NavLink>
-          {user && <NavLink to="/my-bookings" onClick={close}>My bookings</NavLink>}
-          {user && <NavLink to="/check-in" onClick={close}>Check in</NavLink>}
-          {user && <NavLink to="/favorites" onClick={close}>Favorites</NavLink>}
           {isAdmin && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
           <span className="nav-spacer" />
           {user ? (
-            <>
-              <span className="nav-user">Hi, {user.name.split(' ')[0]}</span>
-              <button className="btn btn-ghost btn-sm" onClick={doLogout}><LogOut size={16} aria-hidden="true" /> Log out</button>
-            </>
+            <UserMenu onNavigate={close} />
           ) : (
             <>
               <Link className="btn btn-ghost btn-sm" to="/login" onClick={close}>Log in</Link>
